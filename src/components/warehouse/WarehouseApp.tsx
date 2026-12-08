@@ -922,7 +922,7 @@ export const WarehouseApp: React.FC = () => {
             </div>
 
             <div className="bg-sage-container/70 rounded-xl p-3 text-xs text-on-sage">
-              Kuota terpesan gudang akan otomatis bertambah <strong>+{approvingBooking.tons} Ton</strong> dan tiket QR langsung terbit di aplikasi petani.
+              Kuota terpesan gudang akan otomatis bertambah <strong>+{approvingBooking.tons} Ton</strong> dan bukti pesanan resmi langsung terbit di aplikasi petani.
             </div>
 
             <div>

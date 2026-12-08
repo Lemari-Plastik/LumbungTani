@@ -16,7 +16,6 @@ import {
   Minus,
   Phone,
   Plus,
-  QrCode,
   Save,
   Search,
   ShieldCheck,
@@ -75,57 +74,6 @@ function formatDateID(iso: string): string {
   }).format(dt);
 }
 
-// Deterministic crisp SVG QR pattern for Gate Entry Pass
-const GatePassQrSvg: React.FC<{ code: string }> = ({ code }) => {
-  const size = 21;
-  const cells: boolean[][] = [];
-  let hash = 7;
-  for (let i = 0; i < code.length; i++) {
-    hash = (hash * 31 + code.charCodeAt(i)) % 9973;
-  }
-
-  const isFinder = (r: number, c: number) => {
-    const topLeft = r < 7 && c < 7;
-    const topRight = r < 7 && c >= size - 7;
-    const bottomLeft = r >= size - 7 && c < 7;
-    if (!topLeft && !topRight && !bottomLeft) return null;
-    const lr = r < 7 ? r : r - (size - 7);
-    const lc = c < 7 ? c : c - (size - 7);
-    if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
-    if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
-    return false;
-  };
-
-  for (let r = 0; r < size; r++) {
-    const row: boolean[] = [];
-    for (let c = 0; c < size; c++) {
-      const finder = isFinder(r, c);
-      if (finder !== null) {
-        row.push(finder);
-      } else {
-        const val = (hash + r * 17 + c * 29 + r * c * 7) % 11;
-        row.push(val % 2 === 0 || val === 3);
-      }
-    }
-    cells.push(row);
-  }
-
-  return (
-    <svg
-      viewBox={`0 0 ${size} ${size}`}
-      className="w-44 h-44 mx-auto bg-pure-white p-2 rounded-xl border border-outline-hairline"
-      role="img"
-      aria-label={`Kode QR ${code}`}
-    >
-      {cells.map((row, r) =>
-        row.map((on, c) =>
-          on ? <rect key={`${r}-${c}`} x={c} y={r} width={1} height={1} fill="#24221C" /> : null
-        )
-      )}
-    </svg>
-  );
-};
-
 export const FarmerApp: React.FC = () => {
   const {
     user,
@@ -171,7 +119,7 @@ export const FarmerApp: React.FC = () => {
 
   // Orders tab state
   const [bookingTab, setBookingTab] = useState<BookingTab>('pending');
-  const [qrBooking, setQrBooking] = useState<Booking | null>(null);
+  const [proofBooking, setProofBooking] = useState<Booking | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
   const [sopModalOpen, setSopModalOpen] = useState(false);
   const [helpContactModal, setHelpContactModal] = useState<{
@@ -1246,7 +1194,7 @@ export const FarmerApp: React.FC = () => {
                     : `${approvedBookings.length} Slot Gudang Sudah Diamankan`}
                 </h1>
                 <p className="text-xs text-ink-muted mt-0.5">
-                  Pantau status alokasi gudang dan tunjukkan kode QR saat truk panen tiba di gerbang gudang.
+                  Pantau status alokasi gudang dan tunjukkan bukti pesanan saat truk panen tiba di gerbang gudang.
                 </p>
               </div>
             </div>
@@ -1497,11 +1445,11 @@ export const FarmerApp: React.FC = () => {
 
                       <button
                         type="button"
-                        onClick={() => setQrBooking(b)}
+                        onClick={() => setProofBooking(b)}
                         className="w-full min-h-[48px] rounded-full bg-sage-solid text-pure-white text-sm font-bold flex items-center justify-center gap-2 hover:bg-primary transition-colors"
                       >
-                        <QrCode className="w-4 h-4" />
-                        <span>Tunjukkan Bukti Pesanan (QR)</span>
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Tunjukkan Bukti Pesanan</span>
                       </button>
                     </article>
                   ))
@@ -1821,11 +1769,11 @@ export const FarmerApp: React.FC = () => {
         </div>
       )}
 
-      {/* QR Gate Entry Pass Modal */}
-      {qrBooking && (
+      {/* Gate Entry Proof Modal */}
+      {proofBooking && (
         <div
           className="fixed inset-0 z-50 bg-ink-primary/60 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setQrBooking(null)}
+          onClick={() => setProofBooking(null)}
         >
           <div
             className="w-full max-w-sm bg-surface-canvas rounded-3xl p-5 space-y-4 text-center shadow-2xl"
@@ -1834,48 +1782,59 @@ export const FarmerApp: React.FC = () => {
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-container text-on-sage text-xs font-bold">
                 <CheckCircle2 className="w-3.5 h-3.5 text-sage-solid" />
-                <span>Tiket Masuk Gerbang</span>
+                <span>Bukti Pesanan Gudang</span>
               </span>
               <button
                 type="button"
-                onClick={() => setQrBooking(null)}
-                aria-label="Tutup QR"
+                onClick={() => setProofBooking(null)}
+                aria-label="Tutup bukti pesanan"
                 className="min-w-[40px] min-h-[40px] rounded-full bg-surface-kraft flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-1">
-              <h3 className="text-base font-extrabold text-ink-primary">{qrBooking.warehouseName}</h3>
-              <p className="font-mono text-sm font-bold text-sage-solid">{qrBooking.bookingCode}</p>
+            <div className="rounded-2xl bg-sage-container/70 border border-sage-base/30 p-4 space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-on-sage/75">
+                Kode Booking Resmi
+              </span>
+              <p className="font-mono text-lg font-extrabold text-sage-solid tracking-wide">
+                {proofBooking.bookingCode}
+              </p>
+              <h3 className="text-sm font-extrabold text-ink-primary pt-0.5">
+                {proofBooking.warehouseName}
+              </h3>
             </div>
 
-            <GatePassQrSvg code={`${qrBooking.bookingCode}-${qrBooking.roomCode || 'A04'}`} />
-
-            <div className="bg-surface-kraft rounded-xl p-3.5 text-left text-xs space-y-1.5">
+            <div className="bg-surface-kraft rounded-xl p-3.5 text-left text-xs space-y-2">
               <div className="flex justify-between">
                 <span className="text-ink-muted">Kamar Dingin</span>
-                <strong className="text-ink-primary">{qrBooking.roomCode || 'A-04'}</strong>
+                <strong className="text-ink-primary">{proofBooking.roomCode || 'A-04'}</strong>
               </div>
               <div className="flex justify-between">
                 <span className="text-ink-muted">Petani / Poktan</span>
-                <strong className="text-ink-primary">{qrBooking.farmerName}</strong>
+                <strong className="text-ink-primary">{proofBooking.farmerName}</strong>
               </div>
               <div className="flex justify-between">
                 <span className="text-ink-muted">Muatan</span>
                 <strong className="text-ink-primary tabular-nums">
-                  {qrBooking.commodityName} · {qrBooking.tons} Ton
+                  {proofBooking.commodityName} · {proofBooking.tons} Ton
                 </strong>
               </div>
               <div className="flex justify-between">
                 <span className="text-ink-muted">Jadwal Masuk</span>
-                <strong className="text-ink-primary">{formatDateID(qrBooking.startDate)}</strong>
+                <strong className="text-ink-primary">{formatDateID(proofBooking.startDate)}</strong>
+              </div>
+              <div className="flex justify-between pt-1.5 border-t border-outline-hairline">
+                <span className="text-ink-muted">Estimasi Biaya</span>
+                <strong className="text-sage-solid tabular-nums">
+                  {formatRupiah(proofBooking.estimatedCost)}
+                </strong>
               </div>
             </div>
 
             <p className="text-[11px] text-ink-muted">
-              Tunjukkan layar ini kepada petugas timbangan saat bongkar muat di lokasi gudang.
+              Tunjukkan layar bukti pesanan dan kode booking ini kepada petugas timbangan saat bongkar muat di lokasi gudang.
             </p>
           </div>
         </div>
@@ -1914,7 +1873,7 @@ export const FarmerApp: React.FC = () => {
                 <strong>Kemasan Waring:</strong> Gunakan karung jaring (waring) kapasitas 50 kg agar sirkulasi udara dingin merata.
               </li>
               <li>
-                <strong>Verifikasi Gerbang:</strong> Tunjukkan kode QR Pesanan untuk penimbangan masuk dan pencatatan nomor kamar.
+                <strong>Verifikasi Gerbang:</strong> Tunjukkan bukti pesanan dan kode booking untuk penimbangan masuk dan pencatatan nomor kamar.
               </li>
             </ol>
             <button
