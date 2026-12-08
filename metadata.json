@@ -1,0 +1,63 @@
+{
+  "name": "LumbungTani Brebes",
+  "shortName": "LumbungTani",
+  "tagline": "Koordinasi Panen & Gudang Pendingin Hortikultura Kabupaten Brebes",
+  "version": "2.0.0",
+  "language": "id-ID",
+  "region": {
+    "regency": "Kabupaten Brebes",
+    "province": "Jawa Tengah",
+    "country": "Indonesia",
+    "kecamatans": [
+      "Brebes",
+      "Wanasari",
+      "Larangan",
+      "Bulakamba",
+      "Kersana",
+      "Jatibarang"
+    ]
+  },
+  "description": "Platform koordinasi jadwal tanam, prakiraan pasokan panen 12 minggu, peringatan dini surplus hortikultura, dan pemesanan gudang pendingin (CAS / Chiller / Dryer) terverifikasi Dinas Pertanian Kabupaten Brebes.",
+  "organization": "Dinas Pertanian & Ketahanan Pangan Kabupaten Brebes",
+  "branding": {
+    "icon": "/favicon.svg",
+    "themeColor": "#4A6E3B",
+    "surfaceColor": "#FAF7ED",
+    "accentContainer": "#E4EFE0"
+  },
+  "backend": {
+    "provider": "Supabase",
+    "services": ["PostgreSQL", "Auth (Email & Password)", "Row Level Security", "Storage (Private Farmer IDs)", "Realtime"]
+  },
+  "commodities": ["Bawang Merah", "Cabai Rawit", "Kentang Granola"],
+  "roles": [
+    {
+      "id": "public",
+      "name": "Publik & Pasar",
+      "access": "Terbuka tanpa login (prakiraan 12 minggu, harga acuan, direktori gudang)"
+    },
+    {
+      "id": "farmer",
+      "name": "Petani Terverifikasi",
+      "access": "Login email + verifikasi email & identitas (KTP/Kartu Tani/Simluhtan) yang disetujui Admin Dinas Pertanian"
+    },
+    {
+      "id": "warehouse",
+      "name": "Pengelola Gudang",
+      "access": "Portal internal terbatas dengan verifikasi peran server-side"
+    },
+    {
+      "id": "admin",
+      "name": "Admin Dinas Pertanian",
+      "access": "Portal internal terbatas untuk verifikasi petani, verifikasi gudang, matriks risiko wilayah & ekspor CSV"
+    }
+  ],
+  "features": [
+    "Prakiraan pasokan panen hortikultura 12 minggu berbasis data tanam nyata",
+    "Pendaftaran petani dengan verifikasi email, NIK KTP / Kartu Tani, dan persetujuan Admin Dinas Pertanian",
+    "Reservasi kuota cold storage / CAS / pengering dengan perhitungan subsidi APBD atomik",
+    "Pemantauan telemetri suhu, kelembapan, dan okupansi gudang secara real-time",
+    "Matriks risiko surplus per kecamatan dan ekspor laporan CSV aman"
+  ],
+  "requestFramePermissions": []
+}

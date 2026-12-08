@@ -1,0 +1,19 @@
+{
+  "name": "LumbungTani Brebes — Koordinasi Panen & Gudang Pendingin",
+  "short_name": "LumbungTani",
+  "description": "Platform koordinasi jadwal tanam, prakiraan pasokan panen 12 minggu, dan reservasi gudang pendingin (CAS / Chiller / Dryer) terverifikasi Dinas Pertanian Kabupaten Brebes.",
+  "lang": "id-ID",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7ED",
+  "theme_color": "#4A6E3B",
+  "categories": ["agriculture", "government", "productivity", "logistics"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
